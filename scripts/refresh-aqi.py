@@ -15,10 +15,12 @@ MAX_PAGE_BYTES = 8 * 1024 * 1024
 
 
 def read_station_aqi(html):
-    feed = re.search(r"<script>\s*window\.EWS_CPCB_FEED\s*=\s*", html)
+    feed = re.search(r"\bwindow\.EWS_CPCB_FEED\s*=\s*", html)
     if not feed:
         raise ValueError("IITM station feed was not found")
     stations, _ = json.JSONDecoder().raw_decode(html, feed.end())
+    if not isinstance(stations, list):
+        raise ValueError("IITM station feed has unexpected format")
     for station in stations:
         if station.get("name", "").strip() != AQI_STATION:
             continue
